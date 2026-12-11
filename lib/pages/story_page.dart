@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:extended_text/extended_text.dart';
@@ -63,6 +65,9 @@ class StoryPage extends StatelessWidget {
       init: StoryPageController(StoryServices(), slug, linkType: linkType),
       tag: _controllerTag,
       builder: (controller) {
+        final story = controller.isLoading || controller.isError
+            ? null
+            : controller.story;
         Widget body;
 
         if (controller.isLoading) {
@@ -93,7 +98,20 @@ class StoryPage extends StatelessWidget {
           );
         }
 
-        return Scaffold(appBar: _buildBar(), body: body);
+        return _ArticleCrashContext(
+          details: (
+            slug: controller.currentSlug,
+            title: story?.name ?? '',
+            category: story?.categoryList?.firstOrNull?.name ?? '',
+            format: story?.style ?? '',
+            loadState: controller.isLoading
+                ? 'loading'
+                : controller.isError
+                ? 'error'
+                : 'loaded',
+          ),
+          child: Scaffold(appBar: _buildBar(), body: body),
+        );
       },
     );
   }
@@ -794,4 +812,70 @@ class StoryPage extends StatelessWidget {
       },
     );
   }
+}
+
+typedef _ArticleCrashDetails = ({
+  String slug,
+  String title,
+  String category,
+  String format,
+  String loadState,
+});
+
+class _ArticleCrashContext extends StatefulWidget {
+  const _ArticleCrashContext({required this.details, required this.child});
+
+  final _ArticleCrashDetails details;
+  final Widget child;
+
+  @override
+  State<_ArticleCrashContext> createState() => _ArticleCrashContextState();
+}
+
+class _ArticleCrashContextState extends State<_ArticleCrashContext> {
+  _ArticleCrashDetails? _publishedDetails;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncArticleContext();
+  }
+
+  @override
+  void didUpdateWidget(covariant _ArticleCrashContext oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncArticleContext();
+  }
+
+  void _syncArticleContext() {
+    final details =
+        ModalRoute.isCurrentOf(context) == false ? null : widget.details;
+    if (details == _publishedDetails) return;
+
+    _publishedDetails = details;
+    if (details == null) {
+      unawaited(AnalyticsHelper.clearArticleContext(this));
+      return;
+    }
+
+    unawaited(
+      AnalyticsHelper.setArticleContext(
+        this,
+        slug: details.slug,
+        title: details.title,
+        category: details.category,
+        format: details.format,
+        loadState: details.loadState,
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    unawaited(AnalyticsHelper.clearArticleContext(this));
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

@@ -5,27 +5,22 @@ import 'package:tv/bindings/news_story_list_binding.dart';
 import 'package:tv/controller/news_story_list_controller.dart';
 import 'package:tv/helpers/analyticsHelper.dart';
 import 'package:tv/helpers/environment.dart';
-import 'package:tv/pages/section/news/election/election_widget.dart';
 import 'package:tv/pages/section/news/news_page_controller.dart';
 import 'package:tv/pages/section/news/news_popular_tab_story_list.dart';
 import 'package:tv/pages/section/news/news_tab_story_list.dart';
 import 'package:tv/widgets/editor_choice/editor_choice_carousel.dart' as cs;
 import 'package:tv/widgets/liveWidget.dart';
-import 'package:tv/widgets/real_time_invoice/real_time_invoice/real_time_invoice_widget.dart';
 import 'package:tv/widgets/youtube_stream_widget.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class NewsTabContent extends StatefulWidget {
   const NewsTabContent({
     super.key,
     required this.categorySlug,
     this.needCarousel = false,
-    this.showElectionBlock = false,
   });
 
   final String categorySlug;
   final bool needCarousel;
-  final bool showElectionBlock;
 
   @override
   State<NewsTabContent> createState() => _NewsTabContentState();
@@ -67,7 +62,6 @@ class _NewsTabContentState extends State<NewsTabContent> {
     return SingleChildScrollView(
       child: Column(
         children: [
-          if (widget.showElectionBlock) ElectionWidget(),
           if (widget.needCarousel) NewsTopFeature(controllerTag: controllerTag),
           widget.categorySlug == 'popular'
               ? NewsPopularTabStoryList(controllerTag: controllerTag)
@@ -120,28 +114,6 @@ class NewsTopFeature extends StatelessWidget {
 
       return Column(
         children: [
-          Obx(() {
-            final isElectionShow = pageController.rxIsElectionShow.value;
-            return isElectionShow
-                ? Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 27),
-                        child: RealTimeInvoiceWidget(
-                          getMoreButtonClick: () async {
-                            if (!await launchUrl(Uri.parse(
-                                Environment().config.electionGetMoreWebpage))) {
-                              throw Exception('Could not launch');
-                            }
-                          },
-                          width: Get.width - 54,
-                        ),
-                      ),
-                      const SizedBox(height: 16.0),
-                    ],
-                  )
-                : const SizedBox.shrink();
-          }),
           Obx(() {
             final mnewLiveUrl = pageController.rxnNewLiveUrl.value;
             return mnewLiveUrl != null
