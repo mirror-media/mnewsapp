@@ -12,7 +12,6 @@ class NewsPageController extends GetxController {
   FirebaseRemoteConfig firebaseRemoteConfig = FirebaseRemoteConfig.instance;
   final RxnString rxnNewLiveUrl = RxnString();
   final RxList rxLiveCamList = RxList();
-  final RxBool rxIsElectionShow = false.obs;
   final RxBool rxIsBannerShow = false.obs;
   final RxMap<String, dynamic> rxBannerData = <String, dynamic>{}.obs;
   final RxList<StoryListItem> rxEditorChoiceList = RxList();
@@ -28,9 +27,8 @@ class NewsPageController extends GetxController {
     super.onInit();
     // InitialAppController 已負責 fetchAndActivate，這裡等它完成再讀值，
     // 避免兩個並行 fetch 造成 firebase_remote_config "cancelled" 例外、
-    // 導致 onInit 中斷使 election/banner/liveUrl/editorChoice/文章清單都沒載到。
+    // 導致 onInit 中斷使 banner、直播、編輯精選與文章清單未載入。
     await _waitForRemoteConfigReady();
-    rxIsElectionShow.value = firebaseRemoteConfig.getBool('isElectionShow');
     rxIsBannerShow.value = firebaseRemoteConfig.getBool('isBannerShow');
     String? bannerJsonString = firebaseRemoteConfig.getString('BannerURL');
     if (bannerJsonString.isNotEmpty) {
