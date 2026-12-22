@@ -5,12 +5,10 @@ import 'package:tv/core/enum/page_status.dart';
 import 'package:tv/helpers/adUnitIdHelper.dart';
 import 'package:tv/helpers/analyticsHelper.dart';
 import 'package:tv/helpers/dataConstants.dart';
-import 'package:tv/helpers/environment.dart';
 import 'package:tv/pages/section/news/latestTabContent/widgets/list_story_item.dart';
 import 'package:tv/pages/section/news/news_page_controller.dart';
 import 'package:tv/widgets/editor_choice/editor_choice_carousel.dart' as cs;
 import 'package:tv/widgets/inlineBannerAdWidget.dart';
-import 'package:tv/widgets/real_time_invoice/real_time_invoice/real_time_invoice_widget.dart';
 import 'package:tv/widgets/youtube_stream_widget.dart';
 import 'package:tv/widgets/top_iframe_widget.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -25,30 +23,6 @@ class LatestTabContent extends GetView<NewsPageController> {
       controller: controller.scrollController,
       child: Column(
         children: [
-          Obx(() {
-            final isElectionShow = controller.rxIsElectionShow.value;
-            return isElectionShow
-                ? Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 27),
-                  child: RealTimeInvoiceWidget(
-                    getMoreButtonClick: () async {
-                      if (!await launchUrl(Uri.parse(
-                          Environment().config.electionGetMoreWebpage))) {
-                        throw Exception('Could not launch');
-                      }
-                    },
-                    width: Get.width - 54,
-                  ),
-                ),
-                const SizedBox(
-                  height: 16.0,
-                ),
-              ],
-            )
-                : const SizedBox.shrink();
-          }),
           // Top Iframe Widget
           const TopIframeWidget(),
           Obx(() {

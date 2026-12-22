@@ -1,4 +1,0 @@
-enum ElectionStatus {
-  voteCounting,
-  voteCountCompleted,
-}

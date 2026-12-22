@@ -3,11 +3,9 @@ import 'package:get/get.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:tv/helpers/dataConstants.dart';
-import 'package:tv/helpers/environment.dart';
 import 'package:tv/helpers/exceptions.dart';
 import 'package:tv/provider/articles_api_provider.dart';
 import 'package:tv/services/configService.dart';
-import 'package:tv/widgets/real_time_invoice/data/provider/election_data_provider.dart';
 
 class InitialAppController extends GetxController {
   InitialAppController({required this.configRepos});
@@ -54,8 +52,6 @@ class InitialAppController extends GetxController {
 
       ArticlesApiProvider.instance.initGraphQLLink();
       print('[initial-app-controller] GraphQL link initialized');
-      _refreshElectionDataProvider();
-      print('[initial-app-controller] Election data provider refreshed');
       await configRepos.loadTheConfig();
       print('[initial-app-controller] App config loaded');
       await MobileAds.instance.initialize();
@@ -72,16 +68,5 @@ class InitialAppController extends GetxController {
       isLoading.value = false;
       print('[initial-app-controller] loadConfig finished');
     }
-  }
-
-  void _refreshElectionDataProvider() {
-    if (Get.isRegistered<ElectionDataProvider>()) {
-      Get.delete<ElectionDataProvider>();
-    }
-
-    Get.put(
-      ElectionDataProvider.create(Environment().config.electionPath),
-      permanent: true,
-    );
   }
 }
